@@ -1,3 +1,11 @@
+//! In day 01, we get a list of product IDs, where we need to find the maximal (part 1) and minimal (part 2) occurences.
+//!
+//! A straightforward solution is to create a small data structure that can track ids and their counts.
+//! A ``HashMap`` would be the most obvious but would require iteration to find the most and least common elements.
+//! Instead, I used a simple [Container] struct with a custom ``PartialOrd`` implementation.
+//! This can then be stored in a ``BinaryHeap`` in both required orderings, thanks to ``Reverse``.
+//! The ``BinaryHeap`` supports ``pop`` to all the elements we need in order.
+
 use std::{
     cmp::Reverse,
     collections::{BinaryHeap, HashMap},
