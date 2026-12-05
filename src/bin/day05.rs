@@ -1,6 +1,35 @@
-use itertools::Itertools;
+//! In day05, we get a list of calculator instructions and have to compute the possible results of the calculator.
+//!
+//! In part 1, the problem scope is limited to at most three instructions, which is small enough to exhaustively explore
+//! the complete problem space. All possible orderings of up to three instructions can be modeled in a balanced tree.
+//!
+//! In part 2, all possible unique solutions up to 9999 need to be computed. This is done in a similar way but the tree
+//! must be constructed on demand. At the same time, it is explored in a depth-first search while caching all obtained
+//! results, pruning branches that produce a calculation result that has been seen before.
+
+#![cfg_attr(test, feature(test))]
+#![feature(hash_set_entry)]
 
 use crate::Instruction::{Append, Divide, Multiply, Octal, Popright, Replace};
+use itertools::Itertools;
+use nom::{
+    Finish, IResult, Parser,
+    branch::alt,
+    bytes::tag,
+    character::{char, complete::digit1},
+    combinator::{map, map_res, value},
+    multi::separated_list1,
+    sequence::{delimited, preceded, separated_pair},
+};
+use std::{
+    collections::{
+        HashSet,
+        hash_set::Entry::{Occupied, Vacant},
+    },
+    fs,
+};
+
+const DATA_DAY05: &str = "data/day05.txt";
 
 #[derive(Debug, Clone, Copy, PartialEq)]
 enum Instruction {
@@ -10,6 +39,41 @@ enum Instruction {
     Replace(u32, u32),
     Octal,
     Popright,
+}
+
+fn read_input(input: &str) -> Result<Vec<Instruction>, nom::error::Error<&str>> {
+    separated_list1(char(' '), parse_instruction)
+        .parse_complete(input)
+        // Stop parsing and throw away any remaining output.
+        .finish()
+        .map(|(_, instructions)| instructions)
+}
+
+fn parse_u32(input: &str) -> IResult<&str, u32> {
+    map_res(digit1, |digits: &str| digits.parse::<u32>()).parse(input)
+}
+
+fn parse_instruction(input: &str) -> IResult<&str, Instruction> {
+    delimited(
+        char('['),
+        alt((
+            value(Octal, tag("oct")),
+            value(Popright, tag("bksp")),
+            map(
+                separated_pair(parse_u32, tag("->"), parse_u32),
+                |(src, dst)| Replace(src, dst),
+            ),
+            map(preceded(char('*'), parse_u32), Multiply),
+            map(preceded(char('/'), parse_u32), Divide),
+            map(parse_u32, Append),
+        )),
+        char(']'),
+    )
+    .parse(input)
+}
+
+fn append(value: u32, suffix: u32) -> u32 {
+    value * 10 + suffix
 }
 
 fn replace(value: u32, src: u32, dst: u32) -> u32 {
@@ -45,54 +109,30 @@ fn octal(value: u32) -> u32 {
     octal
 }
 
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Copy)]
 struct Microwave {
     pub value: u32,
-    instructions: Vec<Instruction>,
 }
+
+const MICROWAVE_MAX_VALUE: u32 = 9999;
 
 impl Microwave {
     pub fn new() -> Self {
-        Self {
-            value: 0,
-            instructions: vec![],
-        }
-    }
-
-    fn append(&mut self, value: u32) {
-        self.value = self.value * 10 + value;
-    }
-
-    fn multiply(&mut self, value: u32) {
-        self.value *= value;
-    }
-
-    fn divide(&mut self, value: u32) {
-        self.value /= value;
-    }
-
-    fn replace(&mut self, src: u32, dst: u32) {
-        self.value = replace(self.value, src, dst);
-    }
-
-    fn octal(&mut self) {
-        self.value = octal(self.value);
-    }
-
-    fn popright(&mut self) {
-        self.value /= 10;
+        Self { value: 0 }
     }
 
     pub fn execute(&mut self, instruction: Instruction) -> u32 {
-        match instruction {
-            Instruction::Append(value) => self.append(value),
-            Instruction::Divide(value) => self.divide(value),
-            Instruction::Multiply(value) => self.multiply(value),
-            Instruction::Octal => self.octal(),
-            Instruction::Popright => self.popright(),
-            Instruction::Replace(src, dst) => self.replace(src, dst),
+        let result = match instruction {
+            Instruction::Append(suffix) => append(self.value, suffix),
+            Instruction::Divide(divisor) => self.value / divisor,
+            Instruction::Multiply(factor) => self.value * factor,
+            Instruction::Octal => octal(self.value),
+            Instruction::Popright => self.value / 10,
+            Instruction::Replace(src, dst) => replace(self.value, src, dst),
+        };
+        if result <= MICROWAVE_MAX_VALUE {
+            self.value = result;
         }
-        self.instructions.push(instruction);
         self.value
     }
 }
@@ -124,12 +164,14 @@ impl<T> Tree<T> {
         Self { nodes: vec![] }
     }
 
-    pub fn insert(&mut self, node: TreeNode<T>) {
+    /// Insert the node and return the index in the internal array.
+    pub fn insert(&mut self, node: TreeNode<T>) -> usize {
         let idx = self.nodes.len();
         if let Some(stem) = node.stem {
             self.nodes[stem].leaves.push(idx);
         }
         self.nodes.push(node);
+        idx
     }
 
     pub fn iter_in_insertion_order(&self) -> impl Iterator<Item = &TreeNode<T>> {
@@ -157,7 +199,7 @@ fn part_1(instructions: &[Instruction]) -> u32 {
             .get_node(stem)
             .unwrap_or_else(|| panic!("stem must exist {i}"));
 
-        let mut microwave = parent_node.value.clone();
+        let mut microwave = parent_node.value;
         microwave.execute(*instruction);
         tree.insert(TreeNode::new(microwave, Some(stem)));
     }
@@ -171,37 +213,72 @@ fn part_1(instructions: &[Instruction]) -> u32 {
 /// We need to explore every 4-digit number that can be reached.
 ///
 /// This can be efficiently done through a depth-first search with pruning.
-/// While searching, all obtained results are cached. Whenever a previously calculated result is obtained again,
-/// the search is terminated early.
+/// While searching, all obtained results are cached. Whenever a previously
+/// calculated result is obtained again, the search is terminated early.
 fn part_2(instructions: &[Instruction]) -> u32 {
-    todo!()
+    let mut cache: HashSet<u32> = HashSet::new();
+    let mut tree = Tree::new();
+    tree.insert(TreeNode::new(Microwave::new(), None));
+
+    // Stack-based DFS
+    let mut stack = vec![0];
+    while let Some(stem) = stack.pop() {
+        let parent = tree.get_node(stem).expect("unknown idx").value;
+        // Because of DFS, we can skip results that have already been seen.
+        match cache.entry(parent.value) {
+            Occupied(_) => continue,
+            Vacant(entry) => {
+                entry.insert();
+            }
+        }
+
+        for instruction in instructions {
+            let mut microwave = parent;
+            microwave.execute(*instruction);
+            let leaf_node = TreeNode::new(microwave, Some(stem));
+            let leaf_idx = tree.insert(leaf_node);
+            stack.push(leaf_idx);
+        }
+    }
+
+    cache.iter().sum()
 }
 
 fn main() {
-    let instructions = [
-        Octal,
-        Replace(1, 9),
-        Append(9),
-        Divide(3),
-        Replace(0, 5),
-        Multiply(9),
-        Popright,
-        Multiply(7),
-        Append(4),
-    ];
+    let input = fs::read_to_string(DATA_DAY05).expect("cannot read");
+    let instructions = read_input(&input).expect("cannot parse");
     // This produces 820 values out of which 92 unique ones.
-    // Hashing will be worthwhile.
-    println!("part 1 {}", part_1(&instructions))
+    // So, hashing could have been worthwhile.
+    println!("part 1 {}", part_1(&instructions));
+    println!("part 2 {}", part_2(&instructions));
 }
 
 #[cfg(test)]
 mod test {
-    use std::sync::OnceLock;
+    use std::{fs, sync::OnceLock};
 
     use crate::{
-        Instruction::{Append, Divide, Multiply, Octal, Popright, Replace},
-        Tree, TreeNode, octal, part_1, replace,
+        DATA_DAY05,
+        Instruction::{self, Append, Divide, Multiply, Octal, Popright, Replace},
+        Tree, TreeNode, octal, part_1, part_2, read_input, replace,
     };
+
+    const INPUT_SMALL: &str = "[9] [*9] [/2] [1->9] [oct] [bksp]";
+    const INSTRUCTIONS_SMALL: [Instruction; 6] = [
+        Append(9),
+        Multiply(9),
+        Divide(2),
+        Replace(1, 9),
+        Octal,
+        Popright,
+    ];
+
+    #[test]
+    fn test_read_input() {
+        let read = read_input(INPUT_SMALL).expect("can read");
+        let expected = INSTRUCTIONS_SMALL.to_vec();
+        assert_eq!(read, expected)
+    }
 
     #[test]
     fn test_replace() {
@@ -329,18 +406,41 @@ mod test {
     }
 
     #[test]
+    fn test_part_1_small() {
+        assert_eq!(part_1(&INSTRUCTIONS_SMALL), 4_268);
+    }
+
+    #[test]
+    fn test_part_2_small() {
+        assert_eq!(part_2(&INSTRUCTIONS_SMALL), 35_332_647);
+    }
+
+    #[test]
     fn test_part_1() {
-        // This produces 259 values out of which 22 unique.
-        // Hashing or dynamic programming will be worthwhile.
-        let instructions = [
-            Append(9),
-            Multiply(9),
-            Divide(2),
-            Replace(1, 9),
-            Octal,
-            Popright,
-        ];
-        let actual = part_1(&instructions);
-        assert_eq!(actual, 4268);
+        let input = fs::read_to_string(DATA_DAY05).expect("cannot read");
+        let instructions = read_input(&input).expect("cannot parse");
+        assert_eq!(part_1(&instructions), 25_445);
+    }
+
+    #[test]
+    fn test_part_2() {
+        let input = fs::read_to_string(DATA_DAY05).expect("cannot read");
+        let instructions = read_input(&input).expect("cannot parse");
+        assert_eq!(part_2(&instructions), 38_265_882);
+    }
+}
+
+#[cfg(test)]
+mod bench {
+    use crate::{DATA_DAY05, part_2, read_input};
+    use std::{fs, hint::black_box};
+    extern crate test;
+    use test::Bencher;
+
+    #[bench]
+    fn bench_part_2(b: &mut Bencher) {
+        let input = fs::read_to_string(DATA_DAY05).expect("cannot read");
+        let instructions = read_input(&input).expect("cannot parse");
+        b.iter(|| part_2(black_box(&instructions)));
     }
 }
