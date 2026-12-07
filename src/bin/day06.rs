@@ -302,13 +302,6 @@ fn part_2(graph: &Graph<usize>) -> [usize; 2] {
         }
     }
 
-    dbg!(
-        &grid[0]
-            .iter()
-            .map(|node| node.value)
-            .collect::<Vec<usize>>()
-    );
-
     for x in 1..sidelength {
         let (rows_above, rows_from) = grid.split_at_mut(x);
         let previous_row = &rows_above[x - 1];
@@ -326,13 +319,6 @@ fn part_2(graph: &Graph<usize>) -> [usize; 2] {
             }
         }
     }
-
-    dbg!(
-        &grid[1]
-            .iter()
-            .map(|node| node.value)
-            .collect::<Vec<usize>>()
-    );
 
     let mut src = [Point::default(); 3];
     let mut point = Point::default();
