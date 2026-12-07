@@ -11,6 +11,8 @@ use std::{collections::HashMap, fs, iter, path::Path};
 
 use strum::{EnumCount, EnumIter, IntoEnumIterator};
 
+const DATA_DAY_02: &str = "data/day02.txt";
+
 #[repr(i32)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, EnumCount, EnumIter)]
 enum Waypoint {
@@ -96,10 +98,8 @@ fn part_2(waypoints: &[Waypoint]) -> usize {
     distance
 }
 
-const DATA_02: &str = "data/day02.txt";
-
 fn main() {
-    let input = fs::read_to_string(Path::new(DATA_02)).expect("cannot open file");
+    let input = fs::read_to_string(Path::new(DATA_DAY_02)).expect("cannot open file");
     let values: Vec<Waypoint> = read_input(&input).map(|res| res.unwrap()).collect();
     println!("part 1 {}", part_1(values.iter()));
     println!("part 2 {}", part_2(&values));
@@ -111,7 +111,7 @@ mod test {
 
     use strum::EnumCount;
 
-    use crate::{DATA_02, InvalidWaypoint, Waypoint, part_1, part_2, read_input};
+    use crate::{DATA_DAY_02, InvalidWaypoint, Waypoint, part_1, part_2, read_input};
 
     #[test]
     fn test_enum_count() {
@@ -166,7 +166,7 @@ mod test {
 
     #[test]
     fn test_part_1() {
-        let input = fs::read_to_string(Path::new(DATA_02)).expect("cannot open file");
+        let input = fs::read_to_string(Path::new(DATA_DAY_02)).expect("cannot open file");
         let values: Vec<Waypoint> = read_input(&input).map(|res| res.unwrap()).collect();
         assert_eq!(part_1(values.iter()), 3790);
     }
@@ -237,7 +237,7 @@ mod test {
 
     #[test]
     fn test_part_2() {
-        let input = fs::read_to_string(Path::new(DATA_02)).expect("cannot open file");
+        let input = fs::read_to_string(Path::new(DATA_DAY_02)).expect("cannot open file");
         let values: Vec<Waypoint> = read_input(&input).map(|res| res.unwrap()).collect();
         assert_eq!(part_2(&values), 6409);
     }

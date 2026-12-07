@@ -21,7 +21,7 @@ use nom::{
     sequence::separated_pair,
 };
 
-const DATA_DAY06: &str = "data/day06.txt";
+const DATA_DAY_06: &str = "data/day06.txt";
 
 #[derive(Debug, PartialEq)]
 struct Vertex<T> {
@@ -85,7 +85,6 @@ impl From<Vec<Connection>> for Graph<usize> {
         }
         for edge in value.into_iter() {
             for dst in edge.dst {
-                // TODO: it is possible that the dst is not yet known. how to add?
                 let value_src = value_to_idx.get(&edge.src).expect("unknown src");
                 let value_dst = value_to_idx.get(&dst).expect("unknown dst");
                 graph.add_bidirectional_edge(*value_src, *value_dst);
@@ -353,7 +352,7 @@ fn part_2(graph: &Graph<usize>) -> [usize; 2] {
 }
 
 fn main() {
-    let input = fs::read_to_string(DATA_DAY06).expect("cannot read");
+    let input = fs::read_to_string(DATA_DAY_06).expect("cannot read");
     let connections = read_input(&input).expect("cannot parse");
     let graph = Graph::<usize>::from(connections);
     println!("part 1 {}", part_1(&graph));
@@ -364,7 +363,7 @@ fn main() {
 mod test {
     use std::{fs, sync::OnceLock};
 
-    use crate::{Connection, DATA_DAY06, Graph, Vertex, part_1, part_2, read_input};
+    use crate::{Connection, DATA_DAY_06, Graph, Vertex, part_1, part_2, read_input};
 
     /// ```text
     /// 4--9--2
@@ -459,7 +458,7 @@ mod test {
 
     #[test]
     fn test_part_1() {
-        let input = fs::read_to_string(DATA_DAY06).expect("cannot read");
+        let input = fs::read_to_string(DATA_DAY_06).expect("cannot read");
         let connections = read_input(&input).expect("cannot parse");
         let graph = Graph::<usize>::from(connections);
         let middle = part_1(&graph);
@@ -468,7 +467,7 @@ mod test {
 
     #[test]
     fn test_part_2() {
-        let input = fs::read_to_string(DATA_DAY06).expect("cannot read");
+        let input = fs::read_to_string(DATA_DAY_06).expect("cannot read");
         let connections = read_input(&input).expect("cannot parse");
         let graph = Graph::<usize>::from(connections);
         let coord = part_2(&graph);

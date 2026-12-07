@@ -10,6 +10,9 @@
 #![cfg_attr(test, feature(test))]
 #![feature(hash_set_entry)]
 
+const DATA_DAY_05: &str = "data/day05.txt";
+const MICROWAVE_MAX_VALUE: u32 = 9999;
+
 use crate::Instruction::{Append, Divide, Multiply, Octal, Popright, Replace};
 use itertools::Itertools;
 use nom::{
@@ -28,8 +31,6 @@ use std::{
     },
     fs,
 };
-
-const DATA_DAY05: &str = "data/day05.txt";
 
 #[derive(Debug, Clone, Copy, PartialEq)]
 enum Instruction {
@@ -113,8 +114,6 @@ fn octal(value: u32) -> u32 {
 struct Microwave {
     pub value: u32,
 }
-
-const MICROWAVE_MAX_VALUE: u32 = 9999;
 
 impl Microwave {
     pub fn new() -> Self {
@@ -245,7 +244,7 @@ fn part_2(instructions: &[Instruction]) -> u32 {
 }
 
 fn main() {
-    let input = fs::read_to_string(DATA_DAY05).expect("cannot read");
+    let input = fs::read_to_string(DATA_DAY_05).expect("cannot read");
     let instructions = read_input(&input).expect("cannot parse");
     // This produces 820 values out of which 92 unique ones.
     // So, hashing could have been worthwhile.
@@ -258,7 +257,7 @@ mod test {
     use std::{fs, sync::OnceLock};
 
     use crate::{
-        DATA_DAY05,
+        DATA_DAY_05,
         Instruction::{self, Append, Divide, Multiply, Octal, Popright, Replace},
         Tree, TreeNode, octal, part_1, part_2, read_input, replace,
     };
@@ -417,14 +416,14 @@ mod test {
 
     #[test]
     fn test_part_1() {
-        let input = fs::read_to_string(DATA_DAY05).expect("cannot read");
+        let input = fs::read_to_string(DATA_DAY_05).expect("cannot read");
         let instructions = read_input(&input).expect("cannot parse");
         assert_eq!(part_1(&instructions), 25_445);
     }
 
     #[test]
     fn test_part_2() {
-        let input = fs::read_to_string(DATA_DAY05).expect("cannot read");
+        let input = fs::read_to_string(DATA_DAY_05).expect("cannot read");
         let instructions = read_input(&input).expect("cannot parse");
         assert_eq!(part_2(&instructions), 38_265_882);
     }
@@ -432,14 +431,14 @@ mod test {
 
 #[cfg(test)]
 mod bench {
-    use crate::{DATA_DAY05, part_2, read_input};
+    use crate::{DATA_DAY_05, part_2, read_input};
     use std::{fs, hint::black_box};
     extern crate test;
     use test::Bencher;
 
     #[bench]
     fn bench_part_2(b: &mut Bencher) {
-        let input = fs::read_to_string(DATA_DAY05).expect("cannot read");
+        let input = fs::read_to_string(DATA_DAY_05).expect("cannot read");
         let instructions = read_input(&input).expect("cannot parse");
         b.iter(|| part_2(black_box(&instructions)));
     }

@@ -8,6 +8,9 @@ use std::{fmt::Display, fs, str::FromStr};
 use itertools::Itertools;
 use strum::{EnumIter, IntoEnumIterator};
 
+const DATA_DAY_04: &str = "data/day04.txt";
+const MAX_BARCODE_LENGTH: usize = 8;
+
 #[derive(Debug, EnumIter, PartialEq, Eq, Hash, Clone, Copy)]
 enum BarcodeChar {
     Red,
@@ -97,13 +100,9 @@ impl<'a> IntoIterator for &'a Barcode {
     }
 }
 
-const DATA_04: &str = "data/day04.txt";
-
 fn read_input(input: &str) -> impl Iterator<Item = Result<Barcode, InvalidBarcodeChar>> {
     input.lines().map(Barcode::from_str)
 }
-
-const MAX_BARCODE_LENGTH: usize = 8;
 
 fn generate_barcodes() -> Vec<Vec<Barcode>> {
     (1..MAX_BARCODE_LENGTH)
@@ -187,7 +186,7 @@ fn part_2(barcode: &Barcode) -> usize {
 }
 
 fn main() {
-    let input = fs::read_to_string(DATA_04).expect("cannot read file");
+    let input = fs::read_to_string(DATA_DAY_04).expect("cannot read file");
     let barcodes = read_input(&input);
     println!("part 1 {}", part_1(barcodes));
 
@@ -202,7 +201,7 @@ mod test {
     use crate::{
         Barcode,
         BarcodeChar::{Blue, Green, Orange, Red, Violet, Yellow},
-        DATA_04, InvalidBarcodeChar, check_all_possible_barcodes, generate_barcodes, part_1,
+        DATA_DAY_04, InvalidBarcodeChar, check_all_possible_barcodes, generate_barcodes, part_1,
         part_2, read_input, read_input_part_2,
     };
 
@@ -300,7 +299,7 @@ o??v???y
 
     #[test]
     fn test_part_1() {
-        let input = fs::read_to_string(DATA_04).expect("cannot read file");
+        let input = fs::read_to_string(DATA_DAY_04).expect("cannot read file");
         let barcodes = read_input(&input);
         assert_eq!(part_1(barcodes), 7931);
     }
@@ -355,7 +354,7 @@ b?g??
 
     #[test]
     fn test_part_2() {
-        let input = fs::read_to_string(DATA_04).expect("cannot read file");
+        let input = fs::read_to_string(DATA_DAY_04).expect("cannot read file");
         let barcode = read_input_part_2(&input).expect("invalid barcode");
         assert_eq!(part_2(&barcode), 1591);
     }

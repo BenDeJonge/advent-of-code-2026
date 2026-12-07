@@ -12,7 +12,7 @@ use std::{
     path::Path,
 };
 
-const DATA_03: &str = "data/day03.txt";
+const DATA_DAY_03: &str = "data/day03.txt";
 
 #[derive(PartialEq, Debug)]
 enum Forest {
@@ -193,7 +193,7 @@ fn part_2(forest: &ForestMap) -> usize {
 }
 
 fn main() {
-    let input = fs::read_to_string(Path::new(DATA_03)).expect("cannot open file");
+    let input = fs::read_to_string(Path::new(DATA_DAY_03)).expect("cannot open file");
     let forest = read_input(&input).unwrap();
     println!("part 1 {}", part_1(&forest));
     println!("part 2 {}", part_2(&forest));
@@ -204,7 +204,7 @@ mod test {
     use std::{fs, path::Path};
 
     use crate::{
-        DATA_03,
+        DATA_DAY_03,
         Forest::{Ground, Tree},
         InvalidForestChar, part_1, part_2, read_input,
     };
@@ -311,7 +311,7 @@ mod test {
 
     #[test]
     fn test_part_1() {
-        let input = fs::read_to_string(Path::new(DATA_03)).expect("cannot open file");
+        let input = fs::read_to_string(Path::new(DATA_DAY_03)).expect("cannot open file");
         let forest = read_input(&input).unwrap();
         assert_eq!(part_1(&forest), 357);
     }
@@ -389,7 +389,7 @@ mod test {
 
     #[test]
     fn test_part_2() {
-        let input = fs::read_to_string(Path::new(DATA_03)).expect("cannot open file");
+        let input = fs::read_to_string(Path::new(DATA_DAY_03)).expect("cannot open file");
         let forest = read_input(&input).unwrap();
         assert_eq!(part_2(&forest), 1588);
     }
@@ -399,12 +399,12 @@ mod test {
 mod bench {
     use std::{fs, hint::black_box};
     extern crate test;
-    use crate::{DATA_03, part_2, read_input};
+    use crate::{DATA_DAY_03, part_2, read_input};
     use test::Bencher;
 
     #[bench]
     fn bench_part_2(b: &mut Bencher) {
-        let input = fs::read_to_string(DATA_03).unwrap();
+        let input = fs::read_to_string(DATA_DAY_03).unwrap();
         let forest = read_input(&input).unwrap();
         b.iter(|| part_2(black_box(&forest)));
     }
