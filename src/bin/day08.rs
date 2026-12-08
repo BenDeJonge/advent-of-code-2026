@@ -1,3 +1,14 @@
+//! In day 08, we are asked to break an insecurely created password.
+//!
+//! It is created by continuously taking longer and longer slices of a string
+//! and appending them in reverse order at the end.
+//!
+//! In part 1, the problem space is small and we can crack the password by simulating the appendings.
+//!
+//! In part 2, the seed grows to incredible sizes and we must find a better way of traversing.
+//! It turns out that by moving the start index + 1 and the end + 2, the indices can be modeled by
+//! the triangle numbers. So, a large portion of the problem space can be skipped by only looking at indices.
+
 use std::fs;
 use std::ops::Range;
 
@@ -52,6 +63,7 @@ fn read_input(input: &str) -> Result<PasswordSeed<'_>, nom::error::Error<&str>> 
     .map(|(_, seed)| seed)
 }
 
+/// In part 1, the problem space is small enough to just simulate the appendings.
 fn part_1(seed: &PasswordSeed) -> String {
     let mut i = 0;
     let mut password = seed.seed.bytes().collect::<Vec<u8>>();
