@@ -1,7 +1,12 @@
 //! In day 04, we get a list of (partially) illegible barcodes composed out of 6 characters.
-//! For part 1, we need to find the shortest repeating sequence that can construct a given barcode.
-//! The missing characters can be treated as wildcards.
 //!
+//! For part 1, we need to find the shortest repeating sequence that can construct a given barcode.
+//! The missing characters can be treated as wildcards. Because all the barcodes are short, the complete
+//! problem space can be exhaustively searched.
+//!
+//! For part 2, we need to solve the same problem but for 1 humongous barcode, requiring an efficient solution.
+//! By continuously checking longer and longer subslices of the pattern, we can find a solution in O(n sum_0^l m),
+//! with n the length of the barcode and m the length of the pattern.
 
 use std::{fmt::Display, fs, str::FromStr};
 
