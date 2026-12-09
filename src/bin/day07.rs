@@ -1,6 +1,46 @@
-#![feature(core_io)]
+//! In day 07, we get a list of coordinates in function of other coordinates.
+//!
+//! For part 1, we track all fully determined coordinates and recursively
+//! traverse the graph of connected coordinates.
+//!
+//! For part 2, we need to find the coordinate of a node which is only defined
+//! once as an argument for another clue, which cannot be solved with the
+//! previous approach. Instead, we need to realize that we got a system of
+//! linear equations, for which holds:
+//!
+//! - offset
+//! ```text
+//! x1 = x2 + A -->   x1  x2  x3
+//!                 [  1  -1   0] [A]
+//! ```
+//!
+//! - midpoint
+//! ```text
+//! x1 = x2/2 + x3/2 -->   x1  x2  x3
+//!                      [ -1 1/2 1/2] [0]
+//! ```
+//!
+//! - defined
+//! ```text
+//! x1 = B -->   x1  x2  x3
+//!            [  1   0   0] [B]
+//! ```
+//!
+//! which can be grouped as
+//!
+//! ```text
+//! [  1  -1   0] [A]
+//! [ -1 1/2 1/2] [0]
+//! [  1   0   0] [B]
+//! ```
+//!
+//! Even though many equations are not completely constrained, an optimal
+//! solution can still be found with a least squares algorithm. Some additional
+//! validation through singular value decomposition is then required to ensure
+//! that no other solution could satisfy the given constraints.
+//!
+//! See src/day07.py.
 
-use core::io;
 use nom::{
     Finish, IResult, Parser,
     branch::alt,
@@ -13,8 +53,7 @@ use nom::{
 use std::{
     collections::HashMap,
     fmt::Display,
-    fs::{self, File},
-    io::{BufWriter, Write},
+    fs::{self},
     ops::Add,
 };
 
@@ -22,7 +61,6 @@ use crate::State::{Defined, Midpoint, Offset};
 
 const DATA_DAY_07: &str = "data/day07.txt";
 const SHOVEL: &str = "SHOVEL";
-const DAY_07_OUT: &str = "data/day07.output.txt";
 
 #[derive(Debug, Clone, Copy, PartialEq)]
 struct Point {
@@ -129,59 +167,22 @@ fn solve<'a>(name: &'a str, clues: &mut HashMap<&'a str, Clue<'a>>) -> Option<Po
     Some(dst)
 }
 
+/// In part 1, we recursively explore the constrained clues to the location of the shovel.
 fn part_1<'a>(clues: &mut HashMap<&'a str, Clue<'a>>) -> Option<Point> {
     solve(SHOVEL, clues)
-}
-
-fn solve_all<'a>(clues: &mut HashMap<&'a str, Clue<'a>>) {
-    let unsolved: Vec<&str> = clues
-        .values()
-        .filter(|clue| !matches!(clue.state, Defined(_)))
-        .map(|clue| clue.name)
-        .collect();
-
-    for clue in unsolved {
-        solve(clue, clues);
-    }
-}
-
-fn part_2<'a>(clues: &mut HashMap<&'a str, Clue<'a>>, path: &str) -> io::Result<()> {
-    let mut writer = BufWriter::new(File::create(path)?);
-    for clue in clues.values() {
-        if let Defined(Point { x, y }) = clue.state {
-            writeln!(writer, "{},{},{}", clue.name, x, y)?;
-        }
-    }
-    writer.flush()?;
-    Ok(())
 }
 
 fn main() {
     let input = fs::read_to_string(DATA_DAY_07).expect("cannot read");
     let clues = read_input(&input).expect("cannot parse");
     // It is assumed that if multiple clues define the same point that the last one is sufficient to solve.
+    // This is not the case for part 2.
     let mut clues: HashMap<&str, Clue<'_>> =
         HashMap::from_iter(clues.into_iter().map(|clue| (clue.name, clue)));
     println!(
         "part 1 {:?}",
         part_1(&mut clues).expect("SHOVEL must be solvable")
     );
-    let defined = clues
-        .values()
-        .filter(|clue| matches!(clue.state, Defined(_)))
-        .count();
-    let total = clues.len();
-    println!("{}/{}", defined, total);
-
-    solve_all(&mut clues);
-    let defined = clues
-        .values()
-        .filter(|clue| matches!(clue.state, Defined(_)))
-        .count();
-    println!("{}/{}", defined, total);
-
-    part_2(&mut clues, DAY_07_OUT).expect("cannot write");
-    println!("part 2 wrote output");
 }
 
 #[cfg(test)]

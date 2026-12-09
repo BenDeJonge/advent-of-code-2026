@@ -1,6 +1,7 @@
 # advent-of-code-2026
 
-My solutions for [Advent of Code 2026](https://adventofcode.com/2026) in Rust.
+My solutions for [Advent of Code 2026](https://adventofcode.com/2026) in Rust
+(don't check day 07).
 
 Some solutions required nightly only features, which can be installed with:
 

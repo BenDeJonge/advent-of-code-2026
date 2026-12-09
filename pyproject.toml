@@ -1,0 +1,79 @@
+
+
+[build-system]
+requires = ["setuptools>=77", "setuptools_scm>=8"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "advent-of-code-2026"
+description = "My solutions for Advent of Code 2026."
+authors = [{ name = "Ben De Jonge", email = "ben.de.jonge1996@gmail.com" }]
+requires-python = ">=3.11, <3.14"
+dependencies = ["numpy"]
+readme = "README.md"
+license-files = ["LICENSE"]
+dynamic = ["version"]
+
+[project.optional-dependencies]
+
+[tool.setuptools_scm]
+
+[tool.setuptools]
+include-package-data = true
+
+# Enforce editable install
+# https://packaging.python.org/en/latest/discussions/src-layout-vs-flat-layout/
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+
+[tool.coverage.run]
+omit = ["config.py", "config-3.py"]
+
+
+[tool.ruff]
+line-length = 79
+
+[tool.ruff.lint]
+
+select = [
+    # pydocstyle
+    "D",
+    # pycodestyle
+    "E",
+    "W",
+    # flake8
+    "F",
+    # flake8 bugbear
+    "B",
+    # flake8 quotes
+    "Q",
+    # numpy backwards compatibility
+    "NPY201",
+]
+
+# Verify the format of present docstrings 
+# but do not force them to be written in:
+ignore = [
+    # public module
+    "D100",
+    # public class
+    "D101",
+    # public method
+    "D102",
+    # public function
+    "D103",
+    # public package
+    "D104",
+    # __dunder__
+    "D105",
+    # __init__
+    "D107",
+]
+
+# https://peps.python.org/pep-0257/
+pydocstyle.convention = "pep257"
+
+pycodestyle.max-doc-length = 72
